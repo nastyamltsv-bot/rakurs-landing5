@@ -137,7 +137,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 68px;
+      min-height: 76px;
       gap: 20px;
     }
 
@@ -149,13 +149,14 @@
     }
 
     .brand-logo-img {
-      height: 44px;
+      height: 64px;
       width: auto;
       display: block;
       mix-blend-mode: multiply;
     }
 
     .brand-logo-img.on-dark {
+      height: 76px;
       mix-blend-mode: screen;
       filter: invert(1) contrast(1.4);
     }
@@ -800,14 +801,10 @@
       box-shadow: 0 8px 22px rgba(107, 92, 231, 0.22);
     }
 
-    /* Dark final block */
+    /* Dark final block without blurred circles */
     .dark-cta-banner {
       margin-top: 24px;
-      background:
-        radial-gradient(ellipse 360px 210px at 78% 72%, rgba(216, 239, 227, 0.34), transparent 70%),
-        radial-gradient(ellipse 320px 200px at 56% 84%, rgba(230, 226, 250, 0.32), transparent 70%),
-        radial-gradient(ellipse 280px 180px at 90% 88%, rgba(237, 242, 182, 0.28), transparent 70%),
-        var(--dark-panel);
+      background: var(--dark-panel);
       color: #ffffff;
       border-radius: var(--radius-xl);
       padding: 36px;
