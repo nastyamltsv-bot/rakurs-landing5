@@ -1193,7 +1193,7 @@
             </div>
           </div>
 
-          <form action="#" method="post">
+         <form id="leadForm" action="#" method="post">
             <div class="form-group">
               <label class="form-label" for="name">Как к вам обращаться *</label>
               <input class="form-control" id="name" name="name" type="text" placeholder="Например, Анна" required />
@@ -1219,11 +1219,12 @@
             </div>
 
             <label class="checkbox-row">
-              <input type="checkbox" checked required />
+              <input id="consent" type="checkbox" checked required />
               <span>Соглашаюсь на обработку указанных контактных данных для ответа на заявку.</span>
             </label>
 
-            <button type="submit" class="submit-shimmer">оставить заявку →</button>
+            <button type="submit" id="submitBtn" class="submit-shimmer">оставить заявку →</button>
+            <p id="formStatus" style="margin-top: 12px; font-size: 14px; line-height: 1.5; display: none;"></p>
           </form>
         </div>
 
@@ -1316,6 +1317,72 @@
         clarityResult.textContent = item.result;
       });
     });
+    const APPS_SCRIPT_URL = 'ВСТАВЬТЕ_СЮДА_ВАШ_URL_ВЕБ_ПРИЛОЖЕНИЯ_ИЗ_APPS_SCRIPT';
+    const METRIKA_ID = 114964764;
+
+    const leadForm = document.getElementById('leadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const formStatus = document.getElementById('formStatus');
+
+    const situationLabels = {
+      tight: 'Стало тесно в текущей работе, хочу разобраться',
+      adjacent: 'Присматриваюсь к смежной роли',
+      test: 'Хочу протестировать гипотезу без увольнения'
+    };
+
+    if (leadForm) {
+      leadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const params = new URLSearchParams(window.location.search);
+        const situationValue = document.getElementById('situation').value;
+        const payload = {
+          submitted_at: new Date().toISOString(),
+          name: document.getElementById('name').value.trim(),
+          contact: document.getElementById('contact').value.trim(),
+          focus: situationLabels[situationValue] || situationValue,
+          note: document.getElementById('details').value.trim(),
+          consent: document.getElementById('consent').checked ? 'yes' : 'no',
+          utm_source: params.get('utm_source') || '',
+          utm_medium: params.get('utm_medium') || '',
+          utm_campaign: params.get('utm_campaign') || '',
+          utm_content: params.get('utm_content') || '',
+          utm_term: params.get('utm_term') || '',
+          page_url: window.location.href
+        };
+
+        submitBtn.disabled = true;
+        const prevBtnText = submitBtn.textContent;
+        submitBtn.textContent = 'отправляем...';
+        formStatus.style.display = 'none';
+
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          if (typeof window.ym === 'function') {
+            window.ym(METRIKA_ID, 'reachGoal', 'lead');
+          }
+
+          leadForm.reset();
+          document.getElementById('consent').checked = true;
+          formStatus.style.display = 'block';
+          formStatus.style.color = '#1f5132';
+          formStatus.textContent = 'Заявка отправлена. Ответим в Telegram или на почту в течение дня.';
+        } catch (err) {
+          formStatus.style.display = 'block';
+          formStatus.style.color = '#9b1c1c';
+          formStatus.textContent = 'Не удалось отправить заявку с первого раза. Попробуйте ещё раз или напишите напрямую.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = prevBtnText;
+        }
+      });
+    }
   </script>
 </body>
 </html>
